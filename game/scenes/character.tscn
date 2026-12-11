@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://bdmwr51kbpf8d"]
+
+[ext_resource type="Script" uid="uid://btkmijeyd83ed" path="res://scripts/character.gd" id="1_agfs1"]
+[ext_resource type="Script" uid="uid://doxuwdfx305n6" path="res://scripts/character_controller.gd" id="2_rkhd4"]
+[ext_resource type="Script" uid="uid://bjatk6bu3wmbe" path="res://scripts/character_controller_ai_web.gd" id="3_dp8ca"]
+[ext_resource type="Script" uid="uid://ddfkf66xk4fqy" path="res://scripts/character_perception.gd" id="4_dp8ca"]
+[ext_resource type="Script" uid="uid://cvk0wc2tx848i" path="res://scripts/rl_camera_3d.gd" id="4_my7n2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_agfs1"]
+metallic = 0.4
+stencil_flags = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_rkhd4"]
+lightmap_size_hint = Vector2i(9, 13)
+material = SubResource("StandardMaterial3D_agfs1")
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lrhn5"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_my7n2"]
+size = Vector3(0.51, 0.51, 0.51)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_dp8ca"]
+viewport_path = NodePath("Perception/RLSubViewport")
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=1360153098 node_paths=PackedStringArray("mesh_node", "controller", "aicontroller", "tag_detector", "perception", "collision_node")]
+collision_layer = 8
+collision_mask = 15
+slide_on_ceiling = false
+wall_min_slide_angle = 0.0
+floor_constant_speed = true
+floor_block_on_wall = false
+floor_max_angle = 1.3962634
+floor_snap_length = 0.0
+platform_on_leave = 2
+platform_floor_layers = 0
+script = ExtResource("1_agfs1")
+mesh_node = NodePath("MeshBody")
+controller = NodePath("BaseController")
+aicontroller = NodePath("AIController")
+tag_detector = NodePath("TagDetector")
+perception = NodePath("Perception")
+collision_node = NodePath("CollisionBody")
+
+[node name="MeshBody" type="MeshInstance3D" parent="." unique_id=1172866579]
+mesh = SubResource("BoxMesh_rkhd4")
+
+[node name="CollisionBody" type="CollisionShape3D" parent="." unique_id=1351702280]
+shape = SubResource("BoxShape3D_lrhn5")
+
+[node name="BaseController" type="Node" parent="." unique_id=2087571141 node_paths=PackedStringArray("character")]
+script = ExtResource("2_rkhd4")
+character = NodePath("..")
+
+[node name="AIController" type="Node3D" parent="." unique_id=1933841535 node_paths=PackedStringArray("controller", "perception")]
+script = ExtResource("3_dp8ca")
+controller = NodePath("../BaseController")
+perception = NodePath("../Perception")
+reset_after = 10000
+
+[node name="TagDetector" type="Area3D" parent="." unique_id=244371117]
+editor_description = "Using Area3D to avoid \"physics + resolution order + collision response problem\" caused when one moving agent (A) lands on top of another moving agent (B) resulting in (A) flying into the sky."
+collision_layer = 2
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TagDetector" unique_id=1649669089]
+shape = SubResource("BoxShape3D_my7n2")
+
+[node name="Perception" type="Node3D" parent="." unique_id=2067676745 node_paths=PackedStringArray("rl_camera", "subviewport", "texture_rect")]
+script = ExtResource("4_dp8ca")
+rl_camera = NodePath("RLSubViewport/RLCamera3D")
+subviewport = NodePath("RLSubViewport")
+texture_rect = NodePath("RLTextureRect")
+
+[node name="RLSubViewport" type="SubViewport" parent="Perception" unique_id=1061231549]
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(96, 96)
+render_target_update_mode = 4
+
+[node name="RLCamera3D" type="Camera3D" parent="Perception/RLSubViewport" unique_id=2129315296]
+transform = Transform3D(0.7071068, -0.39540908, 0.5862181, 0, 0.8290376, 0.5591929, -0.7071068, -0.39540908, 0.5862181, 5, 5.25, 5)
+cull_mask = 1048573
+projection = 1
+size = 15.0
+near = 0.005
+far = 100.0
+script = ExtResource("4_my7n2")
+
+[node name="RLTextureRect" type="TextureRect" parent="Perception" unique_id=2020960558]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -196.0
+offset_right = 196.0
+grow_vertical = 0
+layout_direction = 2
+texture = SubResource("ViewportTexture_dp8ca")

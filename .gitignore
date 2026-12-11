@@ -1,0 +1,47 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtual environment
+.venv/
+
+# Pytest
+.pytest_cache/
+
+# ===== Training outputs =====
+runs/*/checkpoints/*
+runs/*/logs/*
+runs/*/plots/*
+
+# ===== Godot =====
+# Editor cache, imported assets, mono build output, export credentials
+.godot/
+/game/android/
+
+# Note: *.uid files are NOT ignored. Godot 4.4+ uses them to link scripts
+# and resources; ignoring them breaks references on other machines.
+
+# ===== Builds =====
+# Desktop app: share it through GitHub Releases instead of the repo
+*.app/
+*.dmg
+*.exe
+*.pck.tmp
+
+# Native libraries (GDExtension / mono output)
+*.dll
+*.so
+*.dylib
+
+# ===== OS / editor =====
+.DS_Store
+.vscode/
+*.sublime-*
+
+# ===== Misc =====
+notes.md

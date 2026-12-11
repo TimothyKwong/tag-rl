@@ -1,0 +1,22 @@
+{
+  "dims": {
+    "agents_state": [
+      -1,
+      13
+    ],
+    "obstacles_state": [
+      -1,
+      13
+    ],
+    "map": [
+      3,
+      96,
+      96
+    ],
+    "lidar": [
+      16,
+      128
+    ]
+  },
+  "memory_dim": 0
+}

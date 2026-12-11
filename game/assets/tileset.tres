@@ -1,0 +1,32 @@
+[gd_resource type="MeshLibrary" format=3 uid="uid://bwkc5jvqwbds5"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_loybx"]
+albedo_color = Color(0.5803922, 0.6627451, 0.91764706, 1)
+metallic = 0.15
+rim_enabled = true
+rim = 0.1
+rim_tint = 0.65
+clearcoat_enabled = true
+clearcoat = 0.1
+clearcoat_roughness = 0.97
+stencil_flags = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_l70by"]
+material = SubResource("StandardMaterial3D_loybx")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l70by"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = SubResource("StandardMaterial3D_l70by")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+
+[resource]
+item/0/name = "Floor"
+item/0/mesh = SubResource("BoxMesh_l70by")
+item/0/shapes = [SubResource("BoxShape3D_floor"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]
+item/1/name = "Wall"
+item/1/mesh = SubResource("BoxMesh_wall")
+item/1/shapes = [SubResource("BoxShape3D_wall"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)]

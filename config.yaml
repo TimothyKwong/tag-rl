@@ -1,0 +1,131 @@
+run:
+  name: tag
+  mode: baseline              # baseline | wm
+  iterations: 2500            # each iteration = collect + PPO update
+  seed: 42
+  output_dir: runs
+
+devices:                      # for training
+  learner: mps                # for training models
+  workers: cpu                # for running environment
+
+ray:
+  num_cpus: null              # number of available cpus, null lets Ray decide.
+
+env:
+  path: tag.app
+  show_window: true
+  action_repeat: 12           # Step duration: 12/120 sec
+  speedup: 30
+  base_port: 11000
+  num_actions: 16
+  num_agents: 2               # keep as 2
+  num_obstacles: 6            # keep as 6
+
+rollout:
+  num_workers: 2              # keep <= CPU cores (each runs a Godot process)
+  num_cpus_per_worker: 1      # keep as 1
+  num_steps: 512              # steps (transitions) per worker per iteration
+  # PPO batch size = num_steps * num_workers * agents_per_env
+
+
+observations:
+  egocentric: false           # not implemented
+  standardize: false          # not implemented
+
+camera:
+  height: 96                  # keep as is, only change if godot changes
+  width: 96
+  channels: 3
+
+lidar:
+  n_rings: 16                 # keep as is, only change if godot changes
+  n_rays: 128
+
+agents:
+  feature_dim: 13             # keep as is, only change if godot changes
+
+
+optimizer:                    # actor-critic
+  name: AdamW
+  lr: 3.0e-4
+  beta_low: 0.9
+  beta_high: 0.999
+  eps: 1.0e-8
+  weight_decay: 0.001
+  lr_schedule: constant       # [todo] constant | CosineAnnealingLR
+
+ppo:
+  clip_eps: 0.2
+  entropy_coef: 0.01
+  value_coef: 0.5             # 0 only if the critic has its own optimizer
+  normalize_advantages: true
+  gamma: 0.990
+  gae_lambda: 0.95
+  ppo_epochs: 4
+  minibatch_size: 256
+  max_grad_norm: 0.5
+  target_kl: 0.02             # null disables KL early stopping
+
+
+world_model:
+  loss_weights:
+    recon: 1.0
+    reward: 1.0
+    terminal: 1.0
+  optimizer:
+    name: AdamW
+    lr: 3.0e-4
+    beta_low: 0.9
+    beta_high: 0.999
+    eps: 1.0e-8
+    weight_decay: 0.01
+    lr_schedule: constant     # [todo] constant | CosineAnnealingLR
+  grad_clip: 100.0
+  train:                      # [todo] adjust to be similar to ppo
+    prefill: 50               # real collections (ie. num of rollouts) before the first update
+    steps_per_iteration: 100  # world-model gradient steps per iteration (wm_steps)
+    batch_size: 64            # sequences per step (wm_batch_size)
+  imagination:
+    horizon: 64               # horizon * 10/120 = 
+    batch_size: 64            # sequences sampled as start points
+    max_starts: 1024          # cap on start states taken from those sequences
+
+policy:                       # [todo] adjust based on ActorCritic
+  hidden_sizes: [256, 256]
+  activation: elu
+
+buffer:                       # buffer for world model
+  capacity: 1000000           # steps
+  seq_len: 128                # rollout/num_steps <= buffer/seq_len
+
+
+checkpoint:
+  every: 1000                  # iterations
+  output_dir: checkpoints
+  resume_from: 
+
+logging:                      # logging during training
+  output_dir: logs
+
+plotting:                     # plotting during training
+  output_dir: plots
+
+
+evaluation:
+  mode: baseline                          # for finding log folder runs/<mode>/<log_dir>
+  players:
+    - baseline:runs/baseline/checkpoints/final_202612032100.pt
+  opponents:                              # uncomment to set as opponent
+    # - stationary
+    # - random
+    - baseline:runs/baseline/checkpoints/final_202612032100.pt
+    # - wm:
+  episodes: 500                           # per opponent
+  seed: 42
+  port: 10000
+  show_window: true
+  speedup: 15
+  noop_action: 0
+  log_dir: logs
+  device: cpu
